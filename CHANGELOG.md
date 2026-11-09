@@ -3,6 +3,12 @@
 All notable changes to this package are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.8] - 2026-11-09
+
+### Added
+- UIAnimation Rotation foldout with an optional Transform target, local XYZ Euler From/To angles in degrees, and independent duration. Direct angle interpolation supports full and multiple turns.
+- Rotation supports easing, forward/reverse playback, repeat intervals, automatic playback, and multi-object editor previews that restore original rotations on Stop.
+
 ## [0.1.7] - 2026-11-06
 
 ### Added

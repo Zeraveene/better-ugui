@@ -26,6 +26,98 @@ namespace Zeraveene.BetterUGUI.Tests
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void RotationAnimatesLocalEulerAnglesAndFullTurns(bool reverse, bool externalTarget)
+        {
+            var animation = Create(typeof(RectTransform));
+            var child = new GameObject("Rotation Target");
+            child.transform.SetParent(go.transform, false);
+            Transform target = externalTarget ? child.transform : go.transform;
+            Vector3 from = new Vector3(10f, 20f, -30f);
+            Vector3 to = new Vector3(70f, 80f, 690f);
+            Set(animation, so =>
+            {
+                so.FindProperty("fadeEnabled").boolValue = false;
+                so.FindProperty("rotationEnabled").boolValue = true;
+                so.FindProperty("rotationTarget").objectReferenceValue = externalTarget ? target : null;
+                so.FindProperty("rotationFrom").vector3Value = from;
+                so.FindProperty("rotationTo").vector3Value = to;
+                so.FindProperty("rotationDuration").floatValue = 2f;
+                so.FindProperty("ease").intValue = (int)Animation.UIEase.Linear;
+            });
+            Assert.IsTrue(reverse ? animation.PlayReverse() : animation.Play());
+            Assert.That(Quaternion.Angle(Quaternion.Euler(reverse ? to : from), target.localRotation), Is.LessThan(0.05f));
+            Assert.IsTrue(animation.EvaluatePreview(0.5f));
+            var expected = Quaternion.Euler(Vector3.LerpUnclamped(from, to, reverse ? 0.75f : 0.25f));
+            Assert.That(Quaternion.Angle(expected, target.localRotation), Is.LessThan(0.05f));
+            Assert.IsFalse(animation.EvaluatePreview(2f));
+            Assert.That(Quaternion.Angle(Quaternion.Euler(reverse ? from : to), target.localRotation), Is.LessThan(0.05f));
+            if (externalTarget) Assert.AreEqual(Quaternion.identity, go.transform.localRotation);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RotationRepeatWaitsForItsDurationAndInterval(bool reverse)
+        {
+            var animation = Create(typeof(CanvasGroup));
+            Set(animation, so =>
+            {
+                so.FindProperty("rotationEnabled").boolValue = true;
+                so.FindProperty("rotationTo").vector3Value = new Vector3(0f, 0f, 180f);
+                so.FindProperty("rotationDuration").floatValue = 2f;
+                so.FindProperty("repeat").boolValue = true;
+                so.FindProperty("repeatInterval").floatValue = 1f;
+                so.FindProperty("ease").intValue = (int)Animation.UIEase.Linear;
+            });
+            Assert.IsTrue(reverse ? animation.PlayReverse() : animation.Play());
+            Assert.IsTrue(animation.EvaluatePreview(2.5f));
+            Assert.That(Quaternion.Angle(Quaternion.Euler(0f, 0f, reverse ? 0f : 180f), go.transform.localRotation), Is.LessThan(0.05f));
+            Assert.IsTrue(animation.EvaluatePreview(3.5f));
+            Assert.That(Quaternion.Angle(Quaternion.Euler(0f, 0f, reverse ? 135f : 45f), go.transform.localRotation), Is.LessThan(0.05f));
+            Assert.IsTrue(animation.Stop());
+            Assert.IsFalse(animation.EvaluatePreview(4f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RotationPreviewRestoresSharedTarget(bool reverse)
+        {
+            var first = Create(typeof(RectTransform));
+            var child = new GameObject("Second Rotation");
+            child.transform.SetParent(go.transform, false);
+            var second = child.AddComponent<AnimationComponent>();
+            foreach (var animation in new[] { first, second })
+                Set(animation, so =>
+                {
+                    so.FindProperty("fadeEnabled").boolValue = false;
+                    so.FindProperty("rotationEnabled").boolValue = true;
+                    so.FindProperty("rotationTarget").objectReferenceValue = go.transform;
+                    so.FindProperty("rotationTo").vector3Value = new Vector3(0f, 0f, 90f);
+                });
+            Quaternion original = Quaternion.Euler(15f, 25f, 35f);
+            go.transform.localRotation = original;
+            var editor = UnityEditor.Editor.CreateEditor(new Object[] { first, second });
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            try
+            {
+                var root = editor.CreateInspectorGUI();
+                Assert.IsNotNull(root);
+                editor.GetType().GetMethod("Play", flags).Invoke(editor, new object[] { reverse });
+                Assert.IsTrue(first.EvaluatePreview(0.15f));
+                Assert.IsTrue(second.EvaluatePreview(0.15f));
+                Assert.That(Quaternion.Angle(original, go.transform.localRotation), Is.GreaterThan(1f));
+                editor.GetType().GetMethod("StopPreview", flags).Invoke(editor, null);
+                Assert.That(Quaternion.Angle(original, go.transform.localRotation), Is.LessThan(0.05f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(editor);
+            }
+        }
+
         [TestCase(Animation.UIEase.OutQuad, 0.25f)]
         [TestCase(Animation.UIEase.Linear, 0.5f)]
         [TestCase(Animation.UIEase.InQuad, 0.75f)]

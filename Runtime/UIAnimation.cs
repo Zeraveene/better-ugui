@@ -34,6 +34,13 @@ namespace Zeraveene.BetterUGUI
         private Vector2 positionFrom = new Vector2(0f, -50f);
         [SerializeField] private Vector2 positionTo = Vector2.zero;
         [SerializeField, Min(0f)] private float positionDuration = 0.3f;
+        [SerializeField] private bool rotationEnabled;
+        [SerializeField, Tooltip("Transform to rotate. Empty uses this component's Transform.")]
+        private Transform rotationTarget;
+        [SerializeField, Tooltip("Local Euler angles in degrees. Values interpolate directly, allowing full turns such as Z 0 to 360.")]
+        private Vector3 rotationFrom = Vector3.zero;
+        [SerializeField] private Vector3 rotationTo = new Vector3(0f, 0f, 360f);
+        [SerializeField, Min(0f)] private float rotationDuration = 0.3f;
         [SerializeField] private bool sizeEnabled;
         [SerializeField, Tooltip("RectTransform to resize. Empty uses this object's RectTransform. Values are width and height in local UI units.")]
         private RectTransform sizeTarget;
@@ -54,11 +61,11 @@ namespace Zeraveene.BetterUGUI
         private bool alwaysPlay;
 
         private CanvasGroup group;
-        private Transform playbackScaleTarget, playbackPositionTarget;
+        private Transform playbackScaleTarget, playbackPositionTarget, playbackRotationTarget;
         private RectTransform playbackSizeTarget;
         private Graphic graphic;
         private float duration, elapsed;
-        private bool playing, animateFade, animateScale, animatePosition, animateSize;
+        private bool playing, animateFade, animateScale, animatePosition, animateSize, animateRotation;
 
         private bool reverse;
 
@@ -76,15 +83,18 @@ namespace Zeraveene.BetterUGUI
             playbackScaleTarget = ResolveScaleTarget();
             playbackPositionTarget = ResolvePositionTarget();
             playbackSizeTarget = ResolveSizeTarget();
+            playbackRotationTarget = ResolveRotationTarget();
             ResolveFadeTarget(out group, out graphic);
             animateFade = fadeEnabled && (group != null || graphic != null);
             animateScale = scaleEnabled;
+            animateRotation = rotationEnabled;
             animatePosition = positionEnabled;
             animateSize = sizeEnabled && playbackSizeTarget != null && (widthEnabled || heightEnabled);
-            if (!animateFade && !animateScale && !animatePosition && !animateSize) return false;
+            if (!animateFade && !animateScale && !animatePosition && !animateSize && !animateRotation) return false;
             duration = Mathf.Max(
                 Mathf.Max(animateFade ? fadeDuration : 0f, animateScale ? scaleDuration : 0f),
                 Mathf.Max(animatePosition ? positionDuration : 0f, animateSize ? sizeDuration : 0f));
+            duration = Mathf.Max(duration, animateRotation ? rotationDuration : 0f);
             elapsed = 0f;
             playing = true;
             EvaluatePreview(0f);
@@ -120,6 +130,8 @@ namespace Zeraveene.BetterUGUI
             return posTarget != null ? posTarget : transform;
         }
 
+        internal Transform ResolveRotationTarget() => rotationTarget != null ? rotationTarget : transform;
+
         internal RectTransform ResolveSizeTarget() => sizeTarget != null ? sizeTarget : transform as RectTransform;
 
         /// <summary>The assigned CanvasGroup/Graphic, or components on the assigned object, falling back to this GameObject when empty.</summary>
@@ -141,7 +153,8 @@ namespace Zeraveene.BetterUGUI
             animateScale &= playbackScaleTarget != null;
             animatePosition &= playbackPositionTarget != null;
             animateSize &= playbackSizeTarget != null;
-            if (!animateFade && !animateScale && !animatePosition && !animateSize)
+            animateRotation &= playbackRotationTarget != null;
+            if (!animateFade && !animateScale && !animatePosition && !animateSize && !animateRotation)
             {
                 Stop();
                 return false;
@@ -168,6 +181,9 @@ namespace Zeraveene.BetterUGUI
                 Vector3 to = separateScaleAxes ? scaleToXYZ : Vector3.one * scaleTo;
                 playbackScaleTarget.localScale = Vector3.LerpUnclamped(from, to, Progress(elapsed, scaleDuration));
             }
+            if (animateRotation)
+                playbackRotationTarget.localRotation = Quaternion.Euler(
+                    Vector3.LerpUnclamped(rotationFrom, rotationTo, Progress(elapsed, rotationDuration)));
             if (animateSize)
             {
                 float progress = Progress(elapsed, sizeDuration);

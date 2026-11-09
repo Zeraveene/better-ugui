@@ -20,9 +20,10 @@ namespace Zeraveene.BetterUGUI.Editor
         private sealed class PreviewSnapshot
         {
             internal readonly AnimationComponent Animation;
-            private readonly Transform previewScaleTarget, previewPositionTarget;
+            private readonly Transform previewScaleTarget, previewPositionTarget, previewRotationTarget;
             private RectTransform previewSizeTarget;
             private Vector2 originalSizeDelta;
+            private Quaternion originalRotation;
             private Vector3 originalScale, originalLocalPosition;
             private Vector2 originalAnchoredPosition;
             private CanvasGroup group;
@@ -36,6 +37,8 @@ namespace Zeraveene.BetterUGUI.Editor
                 previewScaleTarget = animation.ResolveScaleTarget();
                 previewPositionTarget = animation.ResolvePositionTarget();
                 var settings = new SerializedObject(animation);
+                previewRotationTarget = settings.FindProperty("rotationEnabled").boolValue ? animation.ResolveRotationTarget() : null;
+                if (previewRotationTarget != null) originalRotation = previewRotationTarget.localRotation;
                 previewSizeTarget = settings.FindProperty("sizeEnabled").boolValue ? animation.ResolveSizeTarget() : null;
                 if (previewSizeTarget != null) originalSizeDelta = previewSizeTarget.sizeDelta;
                 originalScale = previewScaleTarget.localScale;
@@ -51,6 +54,7 @@ namespace Zeraveene.BetterUGUI.Editor
                 if (Animation != null) Animation.Stop();
                 if (previewScaleTarget != null) previewScaleTarget.localScale = originalScale;
                 if (previewSizeTarget != null) previewSizeTarget.sizeDelta = originalSizeDelta;
+                if (previewRotationTarget != null) previewRotationTarget.localRotation = originalRotation;
                 if (previewPositionTarget != null)
                 {
                     if (previewPositionTarget is RectTransform rect) rect.anchoredPosition = originalAnchoredPosition;
@@ -104,6 +108,12 @@ namespace Zeraveene.BetterUGUI.Editor
             position.Add(Field("positionFrom", "From"));
             position.Add(Field("positionTo", "To"));
             position.Add(Field("positionDuration", "Duration (s)"));
+
+            var rotation = AddChannel(root, "Rotation", "rotation");
+            rotation.Add(Field("rotationTarget", "Rotation Target"));
+            rotation.Add(Field("rotationFrom", "From (degrees)"));
+            rotation.Add(Field("rotationTo", "To (degrees)"));
+            rotation.Add(Field("rotationDuration", "Duration (s)"));
 
             var size = AddChannel(root, "Size", "size");
             size.Add(Field("sizeTarget", "Size Target"));
