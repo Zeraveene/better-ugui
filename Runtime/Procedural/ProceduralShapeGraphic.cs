@@ -64,6 +64,7 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         get => _renderType;
         set
         {
+            if (_renderType == value) return;
             _renderType = value;
             SetVerticesDirty();
         }
@@ -74,6 +75,7 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         get => _fillMethod;
         set
         {
+            if (_fillMethod == value) return;
             _fillMethod = value;
             SetVerticesDirty();
         }
@@ -84,7 +86,9 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         get => _fillAmount;
         set
         {
-            _fillAmount = Mathf.Clamp01(value);
+            float clamped = Mathf.Clamp01(value);
+            if (_fillAmount == clamped) return;
+            _fillAmount = clamped;
             SetVerticesDirty();
         }
     }
@@ -104,22 +108,25 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         }
         set
         {
+            int maxOrigin = _fillMethod == Image.FillMethod.Horizontal || _fillMethod == Image.FillMethod.Vertical ? 1 : 3;
+            int clamped = Mathf.Clamp(value, 0, maxOrigin);
+            if (FillOrigin == clamped) return;
             switch (_fillMethod)
             {
                 case Image.FillMethod.Horizontal:
-                    _fillOriginHorizontal = (Image.OriginHorizontal)Mathf.Clamp(value, 0, 1);
+                    _fillOriginHorizontal = (Image.OriginHorizontal)clamped;
                     break;
                 case Image.FillMethod.Vertical:
-                    _fillOriginVertical = (Image.OriginVertical)Mathf.Clamp(value, 0, 1);
+                    _fillOriginVertical = (Image.OriginVertical)clamped;
                     break;
                 case Image.FillMethod.Radial90:
-                    _fillOrigin90 = (Image.Origin90)Mathf.Clamp(value, 0, 3);
+                    _fillOrigin90 = (Image.Origin90)clamped;
                     break;
                 case Image.FillMethod.Radial180:
-                    _fillOrigin180 = (Image.Origin180)Mathf.Clamp(value, 0, 3);
+                    _fillOrigin180 = (Image.Origin180)clamped;
                     break;
                 default:
-                    _fillOrigin360 = (Image.Origin360)Mathf.Clamp(value, 0, 3);
+                    _fillOrigin360 = (Image.Origin360)clamped;
                     break;
             }
             SetVerticesDirty();
@@ -131,6 +138,7 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         get => _fillClockwise;
         set
         {
+            if (_fillClockwise == value) return;
             _fillClockwise = value;
             SetVerticesDirty();
         }
@@ -141,7 +149,9 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         get => _falloffDistance;
         set
         {
-            _falloffDistance = Mathf.Max(0f, value);
+            float clamped = Mathf.Max(0f, value);
+            if (_falloffDistance == clamped) return;
+            _falloffDistance = clamped;
             GeometryWasChanged();
         }
     }
@@ -152,7 +162,9 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
         get => _borderWidth;
         set
         {
-            _borderWidth = Mathf.Max(0f, value);
+            float clamped = Mathf.Max(0f, value);
+            if (_borderWidth == clamped) return;
+            _borderWidth = clamped;
             GeometryWasChanged();
         }
     }
