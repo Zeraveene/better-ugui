@@ -322,6 +322,7 @@ namespace Coffee.UISoftMask
             return toUse;
         }
 
+#if !UNITY_6000_7_OR_NEWER
         void IMeshModifier.ModifyMesh(Mesh mesh)
         {
             if (!isActiveAndEnabled)
@@ -332,6 +333,7 @@ namespace Coffee.UISoftMask
 
             mesh.CopyTo(_mesh != null ? _mesh : _mesh = MeshExtensions.Rent());
         }
+#endif
 
         void IMeshModifier.ModifyMesh(VertexHelper verts)
         {

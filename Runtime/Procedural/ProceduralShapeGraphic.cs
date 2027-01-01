@@ -10,8 +10,10 @@ public abstract partial class ProceduralShapeGraphic : MaskableGraphic, ICanvasR
 {
     protected ProceduralShapeGraphic()
     {
+#if !UNITY_6000_7_OR_NEWER
         // UIEffect and other modern mesh modifiers operate on VertexHelper.
         useLegacyMeshGeneration = false;
+#endif
     }
 
     #region Inspector
