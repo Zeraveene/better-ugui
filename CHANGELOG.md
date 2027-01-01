@@ -3,6 +3,11 @@
 All notable changes to this package are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.10] - 2027-01-01
+
+### Fixed
+- Fixed Unity 6.7 compilation errors in procedural shapes and SoftMask by excluding legacy mesh APIs on Unity 6.7 and newer. Earlier Unity versions retain their existing mesh handling.
+
 ## [0.1.9] - 2026-11-18
 
 ### Fixed
