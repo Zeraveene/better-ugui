@@ -14,7 +14,9 @@ public sealed class ProceduralShapeOutline : MaskableGraphic
 {
     private ProceduralShapeOutline()
     {
+#if !UNITY_6000_7_OR_NEWER
         useLegacyMeshGeneration = false;
+#endif
     }
 
     #region Inspector
