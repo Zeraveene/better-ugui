@@ -3,6 +3,11 @@
 All notable changes to this package are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.11] - 2027-01-02
+
+### Changed
+- Procedural shapes and images now allocate their two large triangle buffers only when a partial fill first needs clipping. Subsequent mesh rebuilds reuse the buffers. Simple shapes and images avoid reserving space for 768 UI vertices per component.
+
 ## [0.1.10] - 2027-01-01
 
 ### Fixed

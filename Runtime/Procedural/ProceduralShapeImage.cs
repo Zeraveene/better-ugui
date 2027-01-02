@@ -59,9 +59,9 @@ public sealed class ProceduralShapeImage : Image
     private readonly List<int> _triangles = new List<int>(192);
     private readonly VertexHelper _unclippedMesh = new VertexHelper();
     private readonly VertexHelper _imageFillMesh = new VertexHelper();
-    private readonly List<UIVertex> _sourceTriangles = new List<UIVertex>(384);
+    private List<UIVertex> _sourceTriangles;
     private readonly List<UIVertex> _maskTriangles = new List<UIVertex>(24);
-    private readonly List<UIVertex> _clippedTriangles = new List<UIVertex>(384);
+    private List<UIVertex> _clippedTriangles;
     private readonly List<UIVertex> _clipInput = new List<UIVertex>(8);
     private readonly List<UIVertex> _clipOutput = new List<UIVertex>(8);
     private ProceduralShapeTemplate _subscribedTemplate;
@@ -535,6 +535,8 @@ public sealed class ProceduralShapeImage : Image
     {
         _imageFillMesh.Clear();
         base.OnPopulateMesh(_imageFillMesh);
+        _sourceTriangles ??= new List<UIVertex>(384);
+        _clippedTriangles ??= new List<UIVertex>(384);
         _sourceTriangles.Clear();
         _maskTriangles.Clear();
         _clippedTriangles.Clear();

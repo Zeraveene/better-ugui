@@ -7,8 +7,8 @@ public abstract partial class ProceduralShapeGraphic
     #region Runtime Data
 
     private readonly VertexHelper _unclippedMesh = new VertexHelper();
-    private readonly List<UIVertex> _sourceTriangleStream = new List<UIVertex>(384);
-    private readonly List<UIVertex> _clippedTriangleStream = new List<UIVertex>(384);
+    private List<UIVertex> _sourceTriangleStream;
+    private List<UIVertex> _clippedTriangleStream;
     private readonly List<UIVertex> _clipInput = new List<UIVertex>(8);
     private readonly List<UIVertex> _clipOutput = new List<UIVertex>(8);
     private readonly List<Vector2> _fillMaskTriangles = new List<Vector2>(24);
@@ -20,6 +20,9 @@ public abstract partial class ProceduralShapeGraphic
 
     private void ApplyFill(VertexHelper source, VertexHelper destination, Rect rect)
     {
+        // Only partial fills need triangle streams. Reuse them across mesh rebuilds.
+        _sourceTriangleStream ??= new List<UIVertex>(384);
+        _clippedTriangleStream ??= new List<UIVertex>(384);
         _sourceTriangleStream.Clear();
         _clippedTriangleStream.Clear();
         source.GetUIVertexStream(_sourceTriangleStream);
